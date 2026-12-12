@@ -13,6 +13,7 @@ import (
 	"netscope/internal/geo"
 	"netscope/internal/httpurl"
 	"netscope/internal/model"
+	"netscope/internal/netroute"
 	"netscope/internal/proc"
 	"netscope/internal/sni"
 )
@@ -119,15 +120,15 @@ func (t *Table) Handle(p *capture.Packet) {
 		}
 		c = &conn{
 			m: model.Conn{
-				Key:        key,
-				LocalIP:    localIP,
-				LocalPort:  localPort,
-				IP:         remoteIP,
-				Port:       remotePort,
-				Proto:      p.Proto,
-				State:      "NEW",
-				First:      now,
-				AppProto:   guessProto(p),
+				Key:         key,
+				LocalIP:     localIP,
+				LocalPort:   localPort,
+				IP:          remoteIP,
+				Port:        remotePort,
+				Proto:       p.Proto,
+				State:       "NEW",
+				First:       now,
+				AppProto:    guessProto(p),
 				CountryCode: "",
 			},
 			prevTick: now,
@@ -349,9 +350,13 @@ func (t *Table) Snapshot(top int) model.Snapshot {
 	if top > 0 && len(out) > top {
 		out = out[:top]
 	}
+	gw := netroute.Default()
 	return model.Snapshot{
 		Summary: model.Summary{
 			Iface:      t.eng.Name,
+			LocalIPs:   t.eng.LocalAddresses(),
+			Gateway:    gw.Gateway,
+			GwIface:    gw.Iface,
 			RateUp:     t.lastRUp,
 			RateDown:   t.lastRDn,
 			ConnCount:  len(t.conns),

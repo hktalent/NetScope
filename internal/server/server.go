@@ -33,13 +33,14 @@ func (s *Server) Listen(addr string) error {
 	mux.Handle("/app.js", http.FileServer(http.FS(web.FS)))
 	mux.Handle("/style.css", http.FileServer(http.FS(web.FS)))
 	mux.Handle("/footer.js", http.FileServer(http.FS(web.FS)))
+	mux.Handle("/topo.js", http.FileServer(http.FS(web.FS)))
 	mux.HandleFunc("/api/snapshot", s.snapshot)
 	mux.HandleFunc("/api/stream", s.stream)
 	mux.HandleFunc("/api/export.csv", s.exportCSV)
 	// 端口释放有延迟（刚重启时常见），重试几次再放弃
 	var ln net.Listener
 	var err error
-	for i := 0; i < 12; i++ {
+	for i := 0; i < 40; i++ {
 		ln, err = net.Listen("tcp", addr)
 		if err == nil {
 			break

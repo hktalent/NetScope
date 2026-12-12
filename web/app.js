@@ -128,6 +128,7 @@ function rowHTML(c) {
 
 function render() {
   if (!S.snap) return;
+  if (window.TOPO && TOPO.view === "topo") return; // 拓扑视图下不重建看不见的表格
   const list = sortList(applyFilter(S.snap.conns || []));
   S.last = list;
   const tbody = $("rows");
@@ -150,13 +151,18 @@ function renderSummary() {
   drawSpark(s.histDown || [], s.histUp || []);
 }
 
+function refreshViews() {
+  render();
+  if (window.TOPO && TOPO.view === "topo") TOPO.render();
+}
+
 let raf = 0;
 function scheduleRender() {
   if (raf) return;
   raf = requestAnimationFrame(() => {
     raf = 0;
     renderSummary();
-    if (!S.paused) render();
+    if (!S.paused) refreshViews();
   });
 }
 
@@ -217,17 +223,17 @@ document.querySelectorAll("thead th").forEach((th) => {
     else { S.sortKey = k; S.sortDir = k === "domain" || k === "country" || k === "app" || k === "ip" || k === "proto" || k === "url" ? 1 : -1; }
     document.querySelectorAll("thead th").forEach((t) => t.classList.remove("sorted"));
     th.classList.add("sorted");
-    render();
+    refreshViews();
   });
 });
 
-$("search").addEventListener("input", (e) => { S.search = e.target.value; render(); });
-$("onlyAbroad").addEventListener("change", (e) => { S.onlyAbroad = e.target.checked; render(); });
-$("onlyRate").addEventListener("change", (e) => { S.onlyRate = e.target.checked; render(); });
+$("search").addEventListener("input", (e) => { S.search = e.target.value; refreshViews(); });
+$("onlyAbroad").addEventListener("change", (e) => { S.onlyAbroad = e.target.checked; refreshViews(); });
+$("onlyRate").addEventListener("change", (e) => { S.onlyRate = e.target.checked; refreshViews(); });
 $("pause").addEventListener("click", (e) => {
   S.paused = !S.paused;
   e.target.textContent = S.paused ? "继续" : "暂停";
-  if (!S.paused) render();
+  if (!S.paused) refreshViews();
 });
 
 function toast(msg) {

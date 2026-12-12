@@ -52,7 +52,11 @@ func Open(iface string, snaplen int32) (*Engine, error) {
 
 func (e *Engine) IsLocal(ip string) bool { return e.localIPs[ip] }
 
-func (e *Engine) Close() { if e.Handle != nil { e.Handle.Close() } }
+func (e *Engine) Close() {
+	if e.Handle != nil {
+		e.Handle.Close()
+	}
+}
 
 // Run 阻塞解码，直到 stop 关闭或出错
 func (e *Engine) Run(h Handler, stop <-chan struct{}) error {

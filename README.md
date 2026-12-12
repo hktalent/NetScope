@@ -6,9 +6,13 @@ A single-binary, fully local tool. Packet capture and analysis happen in memory 
 
 Chinese: [README.zh-CN.md](README.zh-CN.md)
 
-![NetScope dashboard](docs/demo.jpg)
+Two views over the same live data — a sortable table, and a traffic topology:
 
-<sub>Real screenshot from a macOS run. Hostnames and app names were masked before publication.</sub>
+![NetScope table view](docs/demo.jpg)
+
+![NetScope topology view](docs/topo.jpg)
+
+<sub>Real screenshots from a macOS run. Hostnames, IPs and app names were masked before publication.</sub>
 
 ---
 
@@ -50,6 +54,20 @@ Most people have only a vague idea of what their computer is doing on the networ
 - Dark theme; 5000-row cap with LRU eviction; sorted by rate by default — the first screen is always "what's eating bandwidth right now"
 - Thin orange bar on rows that go abroad
 
+### Topology view (SVG)
+
+Switch with **Table / Topology** in the toolbar, or open <http://127.0.0.1:8899/?view=topo> directly (`#topo` works too).
+
+- **Three layers, left to right**: `This machine → default gateway / proxy → remote servers`. LAN destinations (`10/8`, `172.16/12`, `192.168/16`, `169.254/16`, `fe80::`, `fc00::/7`, loopback) connect straight from the local node and skip the gateway hop, so local NAS / SMB / mDNS traffic doesn't pretend to go through the router.
+- **Direction is real**: each curve is drawn along the dominant direction — if a flow is mostly download, the dashes and arrowhead travel right-to-left into your machine.
+- **Live flow animation**: moving dashes with a duration proportional to the flow rate; busier links visibly run faster.
+- **Width is data, within a hard cap**: node radius 9–22 px, link width 1.1–6.5 px. The thickest line is always the busiest link right now, but it can never grow past a node or flood the canvas — the ratio is clamped below 1 by construction.
+- **Never overlapping, never jittering**: nodes sit on equal slots in their column, the slot spacing caps the radius, and the row count adapts to window height. Rendering is incremental (nodes and links are diffed, not rebuilt), so positions stay stable while the animation keeps running.
+- **One glance answers "who is working"**: the header shows terminals (distinct apps), servers, countries and the single busiest link; the lower-left legend ranks apps by current rate with bars.
+- **Hover to isolate** a node's own links (everything else dims); **hover for a tooltip** with domain, IP:port, country, protocol, app, up/down bytes; **click to copy** the IP.
+- Stable ordering: servers are ranked by `cumulative bytes + current rate × 30 s`, so the layout doesn't reshuffle every second, while line width still reflects the instantaneous rate.
+- Default cap of 18 drawn servers; the rest are reported as `N more not drawn` instead of being silently dropped.
+
 ---
 
 ## 3. Highlights
@@ -64,6 +82,7 @@ Most people have only a vague idea of what their computer is doing on the networ
 | **Non-intrusive** | Purely passive: not a proxy, no MITM, no root certificate, never blocks a connection |
 | **Verifiable** | Every row traces to a process, an IP, a domain, a byte count and a rate — exportable to CSV for cross-checking |
 | **Portable** | Cross-compiles to Linux / Windows as a distributable single file |
+| **Two ways to look at it** | A precise sortable table, and an animated SVG topology — same data, no extra front-end build step |
 
 ---
 
@@ -185,6 +204,7 @@ Then open **http://127.0.0.1:8899**. On first run the GeoIP country database is 
 - **Root processes are invisible without privileges**: non-root `lsof` cannot enumerate system process sockets, so their App column stays `-`. Run with `sudo` for full coverage.
 - **UDP is limited to DNS(53) and QUIC(443)**: keeps mDNS, SSDP and broadcast noise out of the table.
 - **Private addresses skip GeoIP**: `10/8`, `172.16/12`, `192.168/16`, loopback and link-local all show as `LAN`.
+- **The topology shows one hop, not the full path**: the middle layer is this machine's default gateway (plus whatever proxy you deliberately route through it). NAT internals, ISP hops and CDN internals are not traced — NetScope is passive, it never sends probe packets.
 
 ---
 
@@ -197,10 +217,11 @@ internal/flow/       Bidirectional 5-tuple aggregation, rate math, LRU eviction,
 internal/dnsmap/     DNS answers → IP↔domain map (TTL aware)
 internal/sni/        TLS ClientHello → SNI / ALPN
 internal/httpurl/    Plaintext HTTP request line + Host → full URL
+internal/netroute/   Default gateway + interface detection (darwin / linux / windows), 60s cache
 internal/geo/        DB-IP Lite lookups + auto-download
 internal/proc/       Local port → process name / PID / executable path
 internal/server/     HTTP + SSE + CSV export
-web/                 Embedded front-end (HTML / CSS / JS, no build step)
+web/                 Embedded front-end (HTML / CSS / JS, no build step); topo.js = SVG topology
 data/                GeoIP country database (auto-downloaded, safe to delete)
 ```
 

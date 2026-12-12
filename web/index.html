@@ -30,6 +30,14 @@
     <label class="chk"><input type="checkbox" id="onlyRate"> 只看有流量</label>
     <button id="pause">暂停</button>
     <a class="btn" href="/api/export.csv">导出 CSV</a>
+    <div class="seg" id="viewSwitch">
+      <button data-view="table" class="on">表格</button>
+      <button data-view="topo">拓扑</button>
+    </div>
+    <div class="seg" id="metricSwitch" title="线宽/节点大小按什么算">
+      <button data-metric="rate" class="on">按速率</button>
+      <button data-metric="bytes">按累计</button>
+    </div>
     <span class="hint" id="hint"></span>
   </div>
 </div>
@@ -49,9 +57,16 @@
   </table>
   <div class="empty" id="empty">正在收集连接…（3 秒内出现数据）</div>
 </main>
+<section class="topo hide" id="topo">
+  <div class="topo-head" id="topoStats"></div>
+  <div class="topo-legend" id="topoLegend"></div>
+  <svg id="topoSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div class="topo-tip" id="topoTip"></div>
+</section>
 <div class="toast" id="toast"></div>
 <!-- 公共页脚：由 site-links 生成，脚本自建 <footer class="app-footer"> 并量测 --footer-h -->
 <script src="/footer.js?v=20261127b"></script>
 <script src="/app.js"></script>
+<script src="/topo.js"></script>
 </body>
 </html>

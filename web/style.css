@@ -109,3 +109,92 @@ footer.app-footer {
 .foot-extras { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 .foot-extras a { color: #93a6bd; text-decoration: none; }
 .foot-extras a:hover { color: #7cc0ff; }
+
+/* ———————————————— 视图切换（表格 / 拓扑） ———————————————— */
+.seg { display: inline-flex; border: 1px solid #2c3644; border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: #141a22; color: #8b96a6; padding: 5px 11px; font-size: 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid #2c3644; }
+.seg button:hover { background: #1d2531; color: #cfd8e3; }
+.seg button.on { background: #1f4f7a; color: #e8f3ff; }
+.hide { display: none !important; }
+
+/* ———————————————— 拓扑视图 ———————————————— */
+.topo {
+  flex: 1; min-height: 0; position: relative; overflow: hidden;
+  background:
+    radial-gradient(1100px 520px at 12% 50%, #10202e 0%, transparent 62%),
+    radial-gradient(900px 520px at 88% 50%, #101f19 0%, transparent 62%),
+    #0c1015;
+}
+/* 淡淡的网格底纹，帮忙判断「线是否在同一个平面上」 */
+.topo::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background-image:
+    linear-gradient(#151d26 1px, transparent 1px),
+    linear-gradient(90deg, #151d26 1px, transparent 1px);
+  background-size: 44px 44px, 44px 44px;
+  mask-image: radial-gradient(circle at 50% 45%, #000 35%, transparent 78%);
+}
+#topoSvg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* 节点 */
+.nd .core { transition: r .45s cubic-bezier(.3,.9,.3,1), stroke .3s; filter: drop-shadow(0 0 7px rgba(110,175,255,.35)); }
+.nd .halo { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.nd.live .halo { opacity: .18; animation: nd-pulse 3s ease-in-out infinite; }
+.nd.local .halo { fill: url(#gLocal); animation-duration: 2.4s; }
+.nd.gw .halo { fill: url(#gGw); }
+.nd.remote .halo { fill: url(#gRem); }
+.nd.local .core { filter: drop-shadow(0 0 14px rgba(90,170,255,.65)); }
+.nd.remote .core { filter: drop-shadow(0 0 8px rgba(120,220,170,.3)); }
+@keyframes nd-pulse {
+  0%, 100% { opacity: .10; transform: scale(1); }
+  50%      { opacity: .30; transform: scale(1.10); }
+}
+.nd text { paint-order: stroke; stroke: #0b0f14; stroke-width: 3.2px; stroke-opacity: .9; pointer-events: none; }
+.nd .lbl { font-size: 11.5px; fill: #e2eaf4; }
+.nd .sub { font-size: 10px; fill: #8b96a6; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.nd .lbl.mid { font-size: 12.5px; font-weight: 600; letter-spacing: .3px; }
+.nd .sub.mid { fill: #a9b6c6; }
+.nd { cursor: pointer; }
+
+/* 连线 */
+.edge { fill: none; stroke-linecap: round; transition: stroke-width .45s cubic-bezier(.3,.9,.3,1), stroke-opacity .3s; }
+.flow { fill: none; stroke-linecap: round; stroke-dasharray: 2.2 11.8; opacity: 0; pointer-events: none; }
+.flow.on { opacity: .85; animation: flow-move 1.6s linear infinite; }
+/* dash 周期 14，偏移 -140 = 正好 10 个周期 → 无缝循环；方向由路径绘制方向（真实数据方向）决定 */
+@keyframes flow-move { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -140; } }
+.arw { pointer-events: none; }
+
+/* 顶部统计条 + 右侧图例 */
+.topo-head {
+  position: absolute; left: 16px; top: 12px; right: 16px; z-index: 4;
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  font-size: 12px; color: #8b96a6; pointer-events: none;
+}
+.topo-head b { color: #e6eef8; font-variant-numeric: tabular-nums; }
+.topo-head .dim { color: #5f6a79; }
+.topo-head .top-talker { color: #9fb0c4; }
+.topo-head .top-talker b { font-weight: 600; }
+
+.topo-legend {
+  position: absolute; left: 14px; bottom: 14px; width: 216px; z-index: 4;
+  background: rgba(15,20,27,.82); border: 1px solid #1e2836; border-radius: 8px;
+  padding: 9px 10px; backdrop-filter: blur(6px);
+  font-size: 11.5px; color: #93a0b0;
+}
+.lg-head { color: #7c8899; font-size: 10.5px; letter-spacing: .4px; margin-bottom: 6px; text-transform: uppercase; }
+.lg-row { display: flex; align-items: center; gap: 6px; padding: 2.5px 0; }
+.lg-row i { width: 8px; height: 8px; border-radius: 2px; flex: 0 0 8px; box-shadow: 0 0 6px currentColor; }
+.lg-name { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #cdd8e6; }
+.lg-bar { flex: 0 0 54px; height: 4px; background: #1b232e; border-radius: 2px; overflow: hidden; }
+.lg-bar b { display: block; height: 100%; border-radius: 2px; transition: width .5s ease; }
+.lg-val { flex: 0 0 68px; text-align: right; font-variant-numeric: tabular-nums; color: #8fa2b8; font-size: 10.5px; }
+
+.topo-tip {
+  position: absolute; z-index: 9; max-width: 320px; pointer-events: none;
+  background: rgba(12,17,23,.96); border: 1px solid #2b3746; border-radius: 6px;
+  padding: 8px 10px; font-size: 11.5px; line-height: 1.6; color: #cfd8e3;
+  white-space: pre-line; opacity: 0; transition: opacity .12s;
+  box-shadow: 0 8px 24px -8px #000;
+}
+.topo-tip.show { opacity: 1; }

@@ -20,11 +20,11 @@ type Info struct {
 
 // Tracker 定期采样「本地端口 → 进程」映射（基于 lsof，实测 0.5s/次）
 type Tracker struct {
-	mu       sync.RWMutex
-	byPort   map[uint16]Info
-	interval time.Duration
-	lastOK   time.Time
-	lastErr  string
+	mu        sync.RWMutex
+	byPort    map[uint16]Info
+	interval  time.Duration
+	lastOK    time.Time
+	lastErr   string
 	pathCache map[int]string // pid → 可执行文件路径
 }
 
